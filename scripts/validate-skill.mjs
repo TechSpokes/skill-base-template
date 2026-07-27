@@ -42,7 +42,7 @@ function warn(message) {
 }
 
 function readText(relativePath) {
-  return fs.readFileSync(path.join(root, relativePath), "utf8");
+  return fs.readFileSync(path.join(root, relativePath), "utf8").replace(/\r\n/g, "\n");
 }
 
 function exists(relativePath) {
@@ -331,7 +331,7 @@ function validateWorkflowMode() {
  * @constraints The template validates generated workflows in bootstrap mode and installed workflows in maintenance mode without publishing a release.
  */
 function validateDeliveryContract() {
-  for (const file of ["INSTALL.md", "docs/GITHUB-CLI.md", "docs/GITHUB-CLI-DELIVERY.md", "scripts/verify-gh-skill-install.mjs", "tests/fixtures/README.md"]) {
+  for (const file of ["INSTALL.md", "docs/GITHUB-CLI.md", "docs/GITHUB-CLI-DELIVERY.md", "scripts/verify-gh-skill-install.mjs", "scripts/release-preflight.mjs", "scripts/release-state.mjs", "scripts/verify-release-assets.mjs", "scripts/lib/stored-zip.mjs", "tests/fixtures/README.md"]) {
     if (!exists(file)) {
       fail(`Missing delivery file ${file}.`);
     }
@@ -361,7 +361,7 @@ function validateDeliveryContract() {
   }
 
   const packageScript = readText("scripts/package-release.mjs");
-  for (const expected of ["fileURLToPath(import.meta.url)", "Expected exactly one skills/<name>/SKILL.md source", "relative !== \"dist\"", "SHA256SUMS"]) {
+  for (const expected of ["fileURLToPath(import.meta.url)", "Expected exactly one skills/<name>/SKILL.md source", "relative !== \"dist\"", "SHA256SUMS", "createStoredZip", "copyReleaseFile", "replace(/\\r\\n/g, \"\\n\")"]) {
     if (!packageScript.includes(expected)) {
       fail(`scripts/package-release.mjs is missing delivery contract: ${expected}.`);
     }
@@ -370,6 +370,15 @@ function validateDeliveryContract() {
   const packageManifest = JSON.parse(readText("package.json"));
   if (packageManifest.scripts?.["verify:gh-skill"] !== "node scripts/verify-gh-skill-install.mjs") {
     fail("package.json must expose the platform-neutral GitHub CLI install verifier.");
+  }
+  for (const [name, expected] of [
+    ["release:preflight", "node scripts/release-preflight.mjs"],
+    ["release:state", "node scripts/release-state.mjs"],
+    ["release:verify-assets", "node scripts/verify-release-assets.mjs"]
+  ]) {
+    if (packageManifest.scripts?.[name] !== expected) {
+      fail(`package.json must expose ${name} as ${expected}.`);
+    }
   }
 
   const workflowRoot = bootstrapMode ? ".template/generated/.github/workflows" : ".github/workflows";
@@ -392,9 +401,27 @@ function validateDeliveryContract() {
     }
   }
 
-  for (const expected of ["types:\n      - published", "permissions:\n  contents: read", "gh skill install", "scripts/verify-gh-skill-install.mjs", "npm run verify:gh-skill"]) {
+  for (const expected of ["concurrency:", "release:state -- guard", "release:verify-assets", "Install the exact unpublished tag", "refusing to overwrite it"]) {
+    if (!releaseWorkflow.includes(expected)) {
+      fail(`Generated release workflow is missing immutable release contract: ${expected}.`);
+    }
+  }
+
+  for (const expected of ["types:\n      - published", "permissions:\n  contents: read", "gh skill install", "scripts/verify-gh-skill-install.mjs", "npm run verify:gh-skill", "Verify update from previous release", "gh skill update", "Compare released runtime"]) {
     if (!installWorkflow.includes(expected)) {
       fail(`Generated install workflow is missing delivery contract: ${expected}.`);
+    }
+  }
+
+  for (const [label, text] of [["release", releaseWorkflow], ["install", installWorkflow]]) {
+    if (text.includes("\\${{")) {
+      fail(`Generated ${label} workflow contains escaped GitHub expressions that will not execute.`);
+    }
+  }
+
+  for (const workflow of walk(".github/workflows").concat(walk(".template/generated/.github/workflows")).filter((file) => file.endsWith(".yml"))) {
+    if (readText(workflow).includes("actions/setup-node@v6")) {
+      fail(`${workflow} must use actions/setup-node@v7.`);
     }
   }
 

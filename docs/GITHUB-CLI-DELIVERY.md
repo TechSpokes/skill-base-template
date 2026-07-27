@@ -22,7 +22,9 @@ The generated tag workflow remains authoritative for validation, three ZIP packa
 
 Do not use `gh skill publish --tag` in the generated workflow. It can push the branch and create an immediately published release without the generated repository's package, checksum, attestation, draft, or curated note sequence.
 
-After the draft is published, the release event workflow performs a public versionless install in an ephemeral runner and verifies repository, tag, source path, tree metadata, runtime inventory, and content without executing the installed skill.
+Before the draft is created, the tag workflow installs the exact unpublished tag and verifies repository, tag, source path, tree metadata, runtime inventory, and content without executing the installed skill.
+
+After the draft is published, the release event workflow performs the same checks for a public versionless install. A second job installs the previous published release, compares runtime tree identity, applies a contained `gh skill update` only when runtime content changed, and verifies either the updated installation or the unchanged equivalent runtime.
 
 ## Containment
 
@@ -45,7 +47,7 @@ npm run validate
 npm run package -- vX.Y.Z
 ```
 
-Inspect the three ZIPs and `SHA256SUMS`, confirm excluded bootstrap and private material is absent, run the publisher dry run in a clean checkout, and verify the public versionless install after release publication.
+Run the final-tree preflight, inspect the three ZIPs and `SHA256SUMS`, confirm excluded bootstrap and private material is absent, and verify the exact-tag install before publication plus the versionless install and previous-release update after publication.
 
 ## Rollback
 

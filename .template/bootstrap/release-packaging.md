@@ -17,6 +17,7 @@ Strict exclusions protect privacy, reduce context noise, and prevent bootstrap i
 - Keep version metadata synchronized.
 - Refuse ambiguous releases instead of producing misleading artifacts.
 - Prefer clean draft releases over mutating published releases.
+- Produce byte-identical assets from the same candidate tree on every supported operating system.
 
 ## Version Source
 
@@ -38,6 +39,8 @@ Every release should produce three ZIP files and one checksum manifest:
 - `SHA256SUMS`
 
 The workflow should attest each ZIP after packaging and before upload.
+
+The packager must normalize known text files to LF, use the repository's dependency-free stored ZIP writer, and sort every archive entry. Run the asset verifier after packaging to prove checksums, CRC values, archive inventory, staged byte identity, forbidden paths, local material, and credential patterns.
 
 ## Canonical Source
 
@@ -74,11 +77,17 @@ Rationale: Manifests are the package identity seen by host systems. Stale manife
 
 ## Workflow Rules
 
-The draft release workflow should package from the tagged commit, generate checksums, attest every ZIP, and refuse to mutate a published release when notes or changelog entries are missing.
+Run `npm run release:preflight -- vX.Y.Z` once on the final uncommitted release tree. The preflight validates synchronized versions and release documents, proves that the tag and release identity are unused, runs source validation, builds twice, verifies both builds, and refuses changes to the candidate tree.
+
+The draft release workflow should package from the tagged commit, generate checksums, verify and attest every ZIP, install the exact unpublished tag, and refuse to mutate a published release or overwrite different draft title and notes.
 
 Run `gh skill publish --dry-run` in a clean checkout before packaging creates `dist/`. Do not use `gh skill publish --tag` because it bypasses the generated package, checksum, attestation, curated note, draft, and review sequence.
 
 After publication, a separate release event workflow should install the versionless public release into an ephemeral profile and verify source metadata, file inventory, and content without executing the installed skill.
+
+The post-publication workflow should also install the previous published release, compare the previous and current runtime tree identities, apply a contained `gh skill update` only when runtime content changed, and verify the resulting installation.
+
+Never move, reuse, or delete a final-form release tag. If an unpublished candidate must be retired, require explicit authorization, create and push an annotated `abandoned/vX.Y.Z` marker at the same commit, verify both immutable tags, and only then delete the matching unpublished draft. The release-state guard must permanently reject a marked version.
 
 Rationale: A tag is a promise that the repository state, docs, package manifests, and release notes describe the same artifact.
 
