@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document private vulnerability reporting and immutable annotated template tag handling.
+
 ## [v1.4.0]
 
 - Make generated releases deterministic across operating systems, verify staged and archived bytes, guard immutable tags and drafts, and add a final-tree preflight.

@@ -8,7 +8,9 @@ The `main` branch receives security fixes.
 
 Do not open a public issue for private intake exposure, credential leaks, release artifact contamination, or workflow security concerns.
 
-Report security concerns through TechSpokes: [www.techspokes.com](https://www.techspokes.com).
+Use [GitHub private vulnerability reporting](https://github.com/TechSpokes/skill-base-template/security/advisories/new) to send the repository maintainers a confidential report.
+
+Use the [TechSpokes contact route](https://www.techspokes.com) if GitHub private vulnerability reporting is unavailable.
 
 ## Sensitive Material
 

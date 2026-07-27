@@ -16,7 +16,11 @@ All changes reach `main` through a branch and a pull request. Do not push direct
 
 Open a branch, make the change, and open a pull request. The required check `Validate template scaffold` must pass on a branch that is up to date with `main`. Merge with a squash so history stays linear.
 
-Cut the release only after the change is merged. Bump the version, then push the `vX.Y.Z` tag. Pushing a tag is not a push to the protected branch, so the ruleset allows it.
+Cut the release only after the change is merged. Confirm that the version identity is unused, create an annotated `vX.Y.Z` tag at the validated `main` commit, then push the tag.
+
+The active `Protect version tags` ruleset allows new version tags but prevents updates and deletions. Correct a release mistake with a new version instead of moving or deleting an existing version tag.
+
+Sign new annotated tags when the maintainer signing path is deliberately configured. Never replace an existing tag merely to add a signature.
 
 ## Release Checklist
 
@@ -26,7 +30,10 @@ Cut the release only after the change is merged. Bump the version, then push the
 - Add `docs/releases/vX.Y.Z.md`.
 - Run `npm run validate`.
 - Run `npm run package -- vX.Y.Z` as a local smoke test when packaging changes need verification.
-- Tag the release with `vX.Y.Z`.
+- Confirm that the remote tag and GitHub Release for `vX.Y.Z` do not exist.
+- Create an annotated `vX.Y.Z` tag at the validated `main` commit.
+- Push the tag and wait for the draft-release workflow to pass.
+- Review and publish the source-only draft release.
 
 ## GitHub Draft Release
 
