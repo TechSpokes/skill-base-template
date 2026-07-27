@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "validate": "node scripts/validate-skill.mjs",
+    "validate": "node scripts/validate-skill.mjs && node scripts/validate-evaluations.mjs",
     "package": "node scripts/package-release.mjs",
     "verify:gh-skill": "node scripts/verify-gh-skill-install.mjs",
     "release:preflight": "node scripts/release-preflight.mjs",

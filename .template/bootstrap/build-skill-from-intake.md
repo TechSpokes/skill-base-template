@@ -136,7 +136,8 @@ skills/
     `-- assets/
 
 tests/
-`-- fixtures/
+|-- fixtures/
+`-- evals/
 ```
 
 Do not create empty folders unless they clarify the intended structure or contain `.gitkeep`.
@@ -156,6 +157,8 @@ Required files:
 - `docs/GITHUB-CLI-DELIVERY.md`
 - `docs/INSTALL.md` as a compatibility pointer to root `INSTALL.md`
 - `docs/ARCHITECTURE.md`
+- `docs/TESTING.md`
+- `docs/THREAT-MODEL.md`
 - `docs/RELEASING.md`
 - `docs/VERSION.md`
 - `CHANGELOG.md`
@@ -174,6 +177,9 @@ The new file must:
 - State the maintenance goal in the summary.
 - Identify `skills/<name>/SKILL.md` as the canonical skill entry point.
 - Identify `tests/fixtures/` as maintenance evidence that must remain outside runtime delivery.
+- Require `tests/evals/cases.json` to register maintained activation, workflow, verification, and applicable adversarial cases.
+- Route behavior and security-sensitive changes to `docs/TESTING.md` and `docs/THREAT-MODEL.md`.
+- Keep the canonical runtime map and `tests/fixtures/agent-surface-contract.json` synchronized with the generated skill tree and maintenance instructions.
 - Route requests to update the skill to a focused direct reference that checks source metadata and uses folder targeting when needed.
 - Define any specialized terms with entity-bias risk.
 - Tell agents how to update references, fixtures, docs, packaging, and release notes.

@@ -108,6 +108,12 @@ Use root `tests/fixtures/` for prompts or examples that verify the skill after c
 
 Rationale: Fixtures preserve behavioral expectations across maintenance changes. They are evidence that the skill still works, not part of normal execution.
 
+Replace the template's generic activation prompts with natural domain requests. Register activation, handoff, workflow, verification, and applicable adversarial cases in `tests/evals/cases.json`. Update the canonical runtime map and `tests/fixtures/agent-surface-contract.json` during cleanup.
+
+Read `docs/TESTING.md` before changing activation, workflow order, output behavior, safety boundaries, handoff, or progressive disclosure. Read `docs/THREAT-MODEL.md` before adding access, mutation, automation, private-derived public output, or another privileged capability.
+
+Deterministic validation proves structure and linkage, model-based evaluation observes behavior in a named environment, and human confirmation accepts meaning and usefulness. Do not substitute one evidence layer for another.
+
 ## Script Rules
 
 When a generated skill ships runnable scripts, comment them to explain why the code does what it does and any non-obvious constraints, not to narrate what each line does. Prefer structured docblock tags over prose so the comments stay parseable and stay out of search noise.
