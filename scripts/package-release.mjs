@@ -9,8 +9,8 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createStoredZip } from "./lib/stored-zip.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tag = process.argv[2];
@@ -114,7 +114,7 @@ function copyRuntimeTree(source, destination) {
     if (entry.isDirectory()) {
       copyRuntimeTree(sourcePath, destinationPath);
     } else if (entry.isFile()) {
-      fs.copyFileSync(sourcePath, destinationPath);
+      copyReleaseFile(sourcePath, destinationPath);
     } else {
       throw new Error(`Runtime source contains unsupported entry ${sourcePath}.`);
     }
@@ -122,6 +122,26 @@ function copyRuntimeTree(source, destination) {
   if (fs.readdirSync(destination).length === 0) {
     fs.rmdirSync(destination);
   }
+}
+
+/** Copy one staged file while normalizing portable text bytes.
+ * @param {string} source Source file in the canonical skill or wrapper manifest.
+ * @param {string} destination Staged release destination.
+ * @returns {void}
+ * @throws {TypeError} When a known text file is not valid UTF-8.
+ * @sideEffects Creates or replaces the staged file.
+ * @constraints Known text formats use LF so existing Windows and clean Linux checkouts produce identical archives.
+ * @why #17 requires release identity to be independent of the checkout platform.
+ */
+function copyReleaseFile(source, destination) {
+  const extension = path.extname(source).toLowerCase();
+  const bytes = fs.readFileSync(source);
+  if ([".json", ".md", ".txt", ".yaml", ".yml"].includes(extension)) {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n");
+    fs.writeFileSync(destination, text, "utf8");
+    return;
+  }
+  fs.writeFileSync(destination, bytes);
 }
 
 /**
@@ -159,39 +179,47 @@ function stagePlugin(type, skill, releaseVersion) {
 }
 
 /**
- * Creates one ZIP with portable archivers and an optional PowerShell fallback.
+ * Creates one deterministic ZIP from a staged release directory.
  * @param {string} source Absolute directory path to archive.
  * @param {string} destination Absolute ZIP path to create or replace.
  * @returns {void}
- * @throws {Error} When zip, archive-capable tar, and available PowerShell hosts all fail.
- * @sideEffects Creates or replaces the destination archive and streams archiver output.
+ * @throws {Error} When staging contains a symbolic link or unsupported entry.
+ * @sideEffects Creates or replaces the destination archive.
+ * @constraints Fixed metadata, sorted names, and stored entries make output independent of host archivers and timestamps.
+ * @why #17 requires two builds of the same candidate tree to have identical checksums.
  */
 function zipDirectory(source, destination) {
-  const parent = path.dirname(source);
-  const base = path.basename(source);
-  const zip = spawnSync("zip", ["-r", destination, base], { cwd: parent, stdio: "inherit" });
-  if (zip.status === 0) {
-    return;
-  }
+  const archiveRoot = path.basename(source);
+  const entries = listFiles(source).map((relativePath) => ({
+    name: `${archiveRoot}/${relativePath}`,
+    data: fs.readFileSync(path.join(source, relativePath))
+  }));
+  createStoredZip(entries, destination);
+}
 
-  const tar = spawnSync("tar", ["-a", "-c", "-f", destination, base], { cwd: parent, stdio: "inherit" });
-  if (tar.status === 0) {
-    return;
-  }
-
-  const escapedSource = source.replaceAll("'", "''");
-  const escapedDestination = destination.replaceAll("'", "''");
-  const command = `Compress-Archive -LiteralPath '${escapedSource}' -DestinationPath '${escapedDestination}' -Force`;
-  const fallbackHosts = process.platform === "win32" ? ["pwsh", "powershell"] : ["pwsh"];
-
-  for (const host of fallbackHosts) {
-    const powershell = spawnSync(host, ["-NoProfile", "-NonInteractive", "-Command", command], { stdio: "inherit" });
-    if (powershell.status === 0) {
-      return;
+/** List regular staged files without following symbolic links.
+ * @param {string} directory Absolute staged directory.
+ * @param {string} prefix Slash-separated archive prefix accumulated during recursion.
+ * @returns {string[]} Sorted paths relative to the staged directory.
+ * @throws {Error} When staging contains a symbolic link or unsupported entry.
+ */
+function listFiles(directory, prefix = "") {
+  const files = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const absolutePath = path.join(directory, entry.name);
+    if (entry.isSymbolicLink()) {
+      throw new Error(`Release staging contains unsupported symbolic link ${relativePath}.`);
+    }
+    if (entry.isDirectory()) {
+      files.push(...listFiles(absolutePath, relativePath));
+    } else if (entry.isFile()) {
+      files.push(relativePath);
+    } else {
+      throw new Error(`Release staging contains unsupported entry ${relativePath}.`);
     }
   }
-
-  throw new Error(`Unable to create ZIP ${destination}. Install zip, archive-capable tar, or PowerShell 7 and retry.`);
+  return files.sort();
 }
 
 /**

@@ -16,6 +16,10 @@ permissions:
   id-token: write
   attestations: write
 
+concurrency:
+  group: release-state-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   draft-release:
     name: Build release assets and draft release
@@ -26,6 +30,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
 
       - name: Resolve release metadata
         id: meta
@@ -38,18 +43,13 @@ jobs:
           tag="${INPUT_TAG:-${GITHUB_REF_NAME}}"
           notes_file="docs/releases/${tag}.md"
 
-          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Tag '${tag}' does not match expected vX.Y.Z format." >&2
             exit 1
           fi
 
           if [[ ! -f "${notes_file}" ]]; then
             echo "Missing release notes file: ${notes_file}" >&2
-            exit 1
-          fi
-
-          if [[ ! -f CHANGELOG.md ]]; then
-            echo "Missing CHANGELOG.md." >&2
             exit 1
           fi
 
@@ -65,9 +65,14 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
+
+      - name: Guard exact immutable tag
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: npm run release:state -- guard --tag "${{ steps.meta.outputs.tag }}" --github-output "${GITHUB_OUTPUT}"
 
       - name: Validate skill
         run: npm run validate
@@ -80,12 +85,39 @@ jobs:
       - name: Package release assets
         run: npm run package -- ${{ steps.meta.outputs.tag }}
 
+      - name: Verify packaged assets
+        run: npm run release:verify-assets -- ${{ steps.meta.outputs.tag }}
+
+      - name: Resolve canonical skill
+        id: skill
+        shell: bash
+        run: |
+          set -euo pipefail
+          skill_name="$(node scripts/verify-gh-skill-install.mjs --print-skill-name)"
+          echo "name=${skill_name}" >> "${GITHUB_OUTPUT}"
+
+      - name: Install the exact unpublished tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          SKILL_NAME: ${{ steps.skill.outputs.name }}
+        run: |
+          set -euo pipefail
+          gh skill install "${GITHUB_REPOSITORY}" "skills/${SKILL_NAME}@${RELEASE_TAG}" --dir "${RUNNER_TEMP}/gh-skill-tag-install"
+
+      - name: Verify the exact tag installation
+        env:
+          INSTALL_ROOT: ${{ runner.temp }}/gh-skill-tag-install
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: npm run verify:gh-skill -- --install-root "${INSTALL_ROOT}" --repository "${GITHUB_REPOSITORY}" --tag "${RELEASE_TAG}"
+
       - name: Attest release ZIP provenance
         uses: actions/attest@v4
         with:
           subject-path: dist/assets/*.zip
 
-      - name: Create or update draft release
+      - name: Create immutable draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,16 +127,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
-            is_draft="$(gh release view "${TAG_NAME}" --json isDraft --jq '.isDraft')"
-            if [[ "${is_draft}" != "true" ]]; then
-              echo "Release ${TAG_NAME} already exists and is not a draft. Refusing to mutate a published release." >&2
+          if release_json="$(gh release view "${TAG_NAME}" --json body,isDraft,isPrerelease,name 2>/dev/null)"; then
+            if [[ "$(jq -r '.isDraft' <<<"${release_json}")" != "true" || "$(jq -r '.isPrerelease' <<<"${release_json}")" != "false" ]]; then
+              echo "Release ${TAG_NAME} is already published." >&2
               exit 1
             fi
-
-            gh release edit "${TAG_NAME}" \
-              --title "${RELEASE_TITLE}" \
-              --notes-file "${NOTES_FILE}"
+            if [[ "$(jq -r '.name' <<<"${release_json}")" != "${RELEASE_TITLE}" || "$(jq -r '.body' <<<"${release_json}")" != "$(cat "${NOTES_FILE}")" ]]; then
+              echo "Draft ${TAG_NAME} differs from the immutable tagged title or notes; refusing to overwrite it." >&2
+              exit 1
+            fi
           else
             gh release create "${TAG_NAME}" \
               --draft \
@@ -119,5 +150,4 @@ jobs:
           TAG_NAME: ${{ steps.meta.outputs.tag }}
         run: |
           set -euo pipefail
-
           gh release upload "${TAG_NAME}" dist/assets/*.zip dist/assets/SHA256SUMS --clobber
