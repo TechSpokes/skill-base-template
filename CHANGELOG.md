@@ -6,6 +6,7 @@
 - Make GitHub CLI delivery a release gate with exact-tag installation, published installation, previous-release update testing, and installed-tree equality checks.
 - Normalize repository text to LF, reject escaped generated workflow expressions, and keep active and generated workflows on the same Node setup action.
 - Add a generated evaluation registry with activation, workflow, adversarial, and agent-surface drift fixtures plus testing and threat-model guidance.
+- Make GitHub Issues the only durable template backlog and skill-run feedback surface, remove inherited planning and feedback folders, and add generated maintenance and writing guidance.
 - Replace the incompatible `src/SKILL.md` source with one standard `skills/<name>/SKILL.md` tree and keep maintenance fixtures outside the installed runtime.
 - Add GitHub CLI publisher validation, public install verification, checksums, attestations, root installation guidance, beginner orientation, and a focused runtime update scaffold.
 - Make validation, packaging, archive fallback, and installed tree verification discover the generated skill dynamically and remain portable across operating systems.

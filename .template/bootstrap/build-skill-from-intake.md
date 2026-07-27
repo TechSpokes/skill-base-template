@@ -248,17 +248,17 @@ Convert the repository to maintenance mode after the generated skill is accepted
 
 Required cleanup:
 
-- Install `.skill-template-feedback/` in the repository root from `.template/generated/`, and confirm its git-ignore pattern is present.
+- Rewrite the root `AGENTS.md` from `.template/generated/AGENTS.md`, replacing every placeholder with the generated skill's actual maintenance contract.
+- Install `.template/generated/.github/instructions/writing.instructions.md` and adapt it only when the generated domain needs narrower prose rules.
+- Rewrite `docs/FEEDBACK.md` and the skill-run feedback form for the generated repository, then route durable feedback through GitHub Issues.
 - Harden the repository as described in `.template/bootstrap/cleanup-and-boundaries.md`.
 - Delete `.template/`.
-- Delete `.plans/`.
 - Rewrite `README.md` for the generated skill.
-- Rewrite `AGENTS.md` for maintaining the generated skill.
 - Keep `.intake/README.md` if future raw update intake is useful.
 - Remove raw intake files when they should not remain in source control.
 - Ensure release packaging excludes `.template/` and `.intake/`.
 
-Use `.template/bootstrap/cleanup-and-boundaries.md` for the full handoff, including repository hardening, the community file rewrites, and the feedback-folder details.
+Use `.template/bootstrap/cleanup-and-boundaries.md` for the full handoff, including repository hardening, community file rewrites, maintenance instructions, and issue-centered feedback routing.
 
 Rationale: Cleanup converts the repository's identity. Before cleanup, the repository is a skill factory. After cleanup, it is the skill.
 
