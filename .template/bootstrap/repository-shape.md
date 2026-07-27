@@ -27,7 +27,6 @@ skill-repository/
 |-- README.md
 |-- .intake/
 |-- .template/
-|-- .plans/
 |-- skills/
 |-- tests/
 |-- docs/
@@ -36,7 +35,7 @@ skill-repository/
 `-- .github/
 ```
 
-In bootstrap mode, `.template/` is present and `AGENTS.md` points agents to `.template/bootstrap/`. The template also ships `.plans/`, its own maintenance backlog, which is removed during cleanup.
+In bootstrap mode, `.template/` is present and `AGENTS.md` points agents to `.template/bootstrap/`. GitHub Issues owns template maintenance state instead of copying a tracked backlog into every generated repository.
 
 Rationale: Bootstrap instructions need to be discoverable during construction, but visibly temporary so agents know they must not package or preserve them.
 
@@ -71,7 +70,6 @@ skill-name/
 |-- CHANGELOG.md
 |-- LICENSE
 |-- .intake/
-|-- .skill-template-feedback/
 |-- INSTALL.md
 |-- skills/
 |-- tests/
@@ -83,7 +81,7 @@ skill-name/
 
 Maintenance-mode `AGENTS.md` must no longer describe bootstrap. It must describe how future agents maintain the generated skill.
 
-`.skill-template-feedback/` is the local channel for routing template gaps back upstream. Only its `README.md` and `.gitkeep` are tracked; everything else stays local.
+GitHub Issues owns durable feedback and maintenance state. Agents may use the ignored `tmp/` directory for a disposable private draft, but they remove it after exact public review or submission instead of maintaining a second local queue.
 
 Rationale: The closest instruction file becomes the future agent's operating frame. If it still describes bootstrap, future maintenance can drift toward rebuilding instead of preserving.
 

@@ -20,9 +20,9 @@ Leaving bootstrap files behind gives future agents two competing frames: build a
 
 ## Cleanup Is Required
 
-The normal path ends with deleting `.template/` and `.plans/`. Keeping `.template/` is only acceptable when the repository is intentionally still being used as a template.
+The normal path ends with deleting `.template/`. Keeping `.template/` is only acceptable when the repository is intentionally still being used as a template.
 
-Delete `.plans/` too. It is the template's own maintenance backlog and has no meaning in a generated skill repository.
+Keep durable backlog, feedback, and delivery state in GitHub Issues and pull requests rather than copying template planning files into each generated repository.
 
 ## Files To Rewrite
 
@@ -33,6 +33,7 @@ Rewrite these files before deleting `.template/`:
 - `docs/ARCHITECTURE.md`
 - `docs/TESTING.md`
 - `docs/THREAT-MODEL.md`
+- `docs/FEEDBACK.md`
 - `docs/RELEASING.md`
 - `CONTRIBUTING.md`
 - `SUPPORT.md`
@@ -40,6 +41,7 @@ Rewrite these files before deleting `.template/`:
 - `.github/CODEOWNERS`
 - `.github/FUNDING.yml`
 - `.github/copilot-instructions.md`
+- `.github/instructions/writing.instructions.md`
 - `.github/workflows/*`
 - `.github/ISSUE_TEMPLATE/*.yml`
 - `.github/DISCUSSION_TEMPLATE/*`
@@ -162,21 +164,15 @@ JSON
 
 Required approvals are zero so a solo maintainer is not blocked, because a maintainer cannot approve their own pull request. Raise this to one and require code-owner review when a second maintainer is active.
 
-## Scaffold The Feedback Folder
+## Route Feedback Through GitHub Issues
 
-Install a `.skill-template-feedback/` folder in the generated repository root. It is the local channel for routing template gaps back upstream to this template.
+Use GitHub Issues as the generated repository's only durable feedback and maintenance queue. Rewrite `docs/FEEDBACK.md` and `.github/ISSUE_TEMPLATE/skill_run_feedback.yml` for the generated skill and owner.
 
-Copy `.template/generated/.skill-template-feedback/README.md` and `.gitkeep` into the generated repository root before deleting `.template/`. Confirm the git-ignore pattern below is present in the generated repository's `.gitignore`, which it inherits from the template.
+The skill-run form requires one factual observation and an explicit public-disclosure confirmation. Agents must search for duplicates, distinguish observation from diagnosis, remove private identities and local context, show the exact public title and body, and receive approval before creating or commenting on an Issue.
 
-```gitignore
-.skill-template-feedback/*
-!.skill-template-feedback/.gitkeep
-!.skill-template-feedback/README.md
-```
+Use the ignored `tmp/` directory only for disposable private drafts. Remove each draft after review or submission. Do not create `.plans/`, `.skill-template-feedback/`, or another tracked backlog.
 
-Only `README.md` and `.gitkeep` are tracked. Everything else in the folder stays local and never ships in the skill package.
-
-Record the practice in the maintenance `AGENTS.md`: when maintaining the generated skill reveals a template gap, capture it in `.skill-template-feedback/` and open an issue or pull request on `TechSpokes/skill-base-template` so future generated skills inherit the fix.
+After the repository owner approves this public feedback workflow, create a `feedback` label for the generated repository so the issue form and canonical query can route reports consistently. Label creation changes public repository metadata and therefore remains an explicit setup action.
 
 ## Final Verification
 
@@ -184,6 +180,7 @@ Before declaring cleanup complete, verify:
 
 - `.template/` is absent.
 - `.plans/` is absent.
+- `.skill-template-feedback/` is absent.
 - `README.md` describes the generated skill.
 - `AGENTS.md` describes maintenance mode.
 - Exactly one `skills/<name>/SKILL.md` exists, its names agree, and it does not reference `.template/`.
@@ -192,6 +189,6 @@ Before declaring cleanup complete, verify:
 - `docs/TESTING.md` and `docs/THREAT-MODEL.md` describe the generated skill's actual behavior and capability risks.
 - Root `INSTALL.md` and `docs/GITHUB-CLI.md` contain the final public identity, complete copyable commands, and no bootstrap placeholders.
 - All three generated workflows are installed, including the public GitHub CLI install verifier.
-- `.skill-template-feedback/` exists with a tracked `README.md` and `.gitkeep`.
+- `docs/FEEDBACK.md` and the skill-run issue form route durable feedback to GitHub Issues, while disposable drafts remain ignored under `tmp/`.
 - Release staging excludes `.intake/`.
 - Validation passes.

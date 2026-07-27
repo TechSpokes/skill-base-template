@@ -325,6 +325,63 @@ function validateWorkflowMode() {
   }
 }
 
+/** Validates the issue-centered maintenance and communication scaffold.
+ * @returns {void}
+ * @sideEffects Appends contract violations to the shared failure collection.
+ * @constraints GitHub Issues owns durable feedback state; repository files may provide forms and instructions but not a second backlog.
+ * @why #16 replaces inherited planning and feedback folders with one owner-maintained coordination surface.
+ */
+function validateMaintenanceScaffold() {
+  if (exists(".plans")) {
+    fail("The template must not copy a .plans backlog into generated repositories.");
+  }
+  if (exists(".skill-template-feedback") || exists(".template/generated/.skill-template-feedback")) {
+    fail("Feedback must route through GitHub Issues instead of .skill-template-feedback.");
+  }
+  if (readText(".gitignore").includes(".skill-template-feedback")) {
+    fail(".gitignore still carries the removed feedback-folder convention.");
+  }
+
+  for (const file of ["docs/FEEDBACK.md", ".github/ISSUE_TEMPLATE/skill_run_feedback.yml"]) {
+    if (!exists(file)) {
+      fail(`Missing issue-centered feedback file ${file}.`);
+    }
+  }
+
+  const feedback = readText("docs/FEEDBACK.md");
+  for (const expected of ["one factual observation", "exact public title and body", "ignored `tmp/` directory", "GitHub Issues remains the source of truth"]) {
+    if (!feedback.includes(expected)) {
+      fail(`docs/FEEDBACK.md is missing feedback contract: ${expected}.`);
+    }
+  }
+
+  const issueForm = readText(".github/ISSUE_TEMPLATE/skill_run_feedback.yml");
+  for (const expected of ["id: observation", "required: true", "id: privacy", "credentials, private identities, local paths"]) {
+    if (!issueForm.includes(expected)) {
+      fail(`Skill-run feedback form is missing contract: ${expected}.`);
+    }
+  }
+
+  if (bootstrapMode) {
+    for (const file of [".template/generated/AGENTS.md", ".template/generated/.github/instructions/writing.instructions.md"]) {
+      if (!exists(file)) {
+        fail(`Missing generated maintenance scaffold ${file}.`);
+      }
+    }
+    const generatedAgents = readText(".template/generated/AGENTS.md");
+    for (const heading of ["Summary", "Read Depth", "Product and Maintenance Goals", "Hard Constraints", "Must-Read Documents", "Workspace and Authority", "Canonical Files", "Required Checks", "Change Boundaries"]) {
+      if (!generatedAgents.includes(`## ${heading}`)) {
+        fail(`Generated maintenance AGENTS.md is missing section ${heading}.`);
+      }
+    }
+    return;
+  }
+
+  if (/<(?:Skill Name|skill-name|primary outcome|durable benefit)/.test(readText("AGENTS.md"))) {
+    fail("Maintenance AGENTS.md still contains generated scaffold placeholders.");
+  }
+}
+
 /**
  * Validates the reusable GitHub CLI source and release delivery contract.
  * @returns {void}
@@ -476,6 +533,7 @@ validateManifests();
 validateReleaseNotes();
 validatePackagingBoundaries();
 validateWorkflowMode();
+validateMaintenanceScaffold();
 validateDeliveryContract();
 validateReleaseMarkdownWrapping();
 
