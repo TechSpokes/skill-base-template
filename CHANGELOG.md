@@ -5,6 +5,7 @@
 - Make generated releases deterministic across operating systems, verify staged and archived bytes, guard immutable tags and drafts, and add a final-tree preflight.
 - Make GitHub CLI delivery a release gate with exact-tag installation, published installation, previous-release update testing, and installed-tree equality checks.
 - Normalize repository text to LF, reject escaped generated workflow expressions, and keep active and generated workflows on the same Node setup action.
+- Add a generated evaluation registry with activation, workflow, adversarial, and agent-surface drift fixtures plus testing and threat-model guidance.
 - Replace the incompatible `src/SKILL.md` source with one standard `skills/<name>/SKILL.md` tree and keep maintenance fixtures outside the installed runtime.
 - Add GitHub CLI publisher validation, public install verification, checksums, attestations, root installation guidance, beginner orientation, and a focused runtime update scaffold.
 - Make validation, packaging, archive fallback, and installed tree verification discover the generated skill dynamically and remain portable across operating systems.

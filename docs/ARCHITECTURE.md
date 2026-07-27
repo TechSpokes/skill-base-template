@@ -54,6 +54,16 @@ Generated skill workflows are installed from `.template/generated/.github/workfl
 
 The reason `.template/` is deleted is not tidiness. It prevents future agents from optimizing for bootstrap goals after the repository's purpose has changed.
 
+### Canonical Runtime Map
+
+Update this generated block whenever the runtime tree changes. The evaluation validator compares it with the files below the one canonical skill root in maintenance mode.
+
+<!-- canonical-runtime-map:start -->
+- skills/placeholder-skill/SKILL.md
+- skills/placeholder-skill/references/README.md
+- skills/placeholder-skill/references/install-and-update-this-skill.md
+<!-- canonical-runtime-map:end -->
+
 ## Authority Model
 
 During bootstrap, authority flows in this order:

@@ -31,6 +31,8 @@ Rewrite these files before deleting `.template/`:
 - `README.md`
 - `AGENTS.md`
 - `docs/ARCHITECTURE.md`
+- `docs/TESTING.md`
+- `docs/THREAT-MODEL.md`
 - `docs/RELEASING.md`
 - `CONTRIBUTING.md`
 - `SUPPORT.md`
@@ -63,6 +65,7 @@ It should include:
 - The skill's core principles, each with the rationale it protects.
 - A decision stance for how a future agent should act when the exact instruction does not fit.
 - Required validation commands.
+- Conditional read guidance for behavioral testing and the threat model.
 - A short statement of how changes land, pointing to `docs/RELEASING.md`.
 - Skill reference organization rules.
 - Boundaries for raw intake, temp files, and release artifacts.
@@ -185,6 +188,8 @@ Before declaring cleanup complete, verify:
 - `AGENTS.md` describes maintenance mode.
 - Exactly one `skills/<name>/SKILL.md` exists, its names agree, and it does not reference `.template/`.
 - Root `tests/fixtures/` contains maintenance cases and no fixture directory exists inside the runtime skill.
+- The activation placeholders are replaced, every fixture case is registered, and the canonical runtime map matches the generated skill tree.
+- `docs/TESTING.md` and `docs/THREAT-MODEL.md` describe the generated skill's actual behavior and capability risks.
 - Root `INSTALL.md` and `docs/GITHUB-CLI.md` contain the final public identity, complete copyable commands, and no bootstrap placeholders.
 - All three generated workflows are installed, including the public GitHub CLI install verifier.
 - `.skill-template-feedback/` exists with a tracked `README.md` and `.gitkeep`.
