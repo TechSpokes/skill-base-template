@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v1.4.0]
+
 - Make generated releases deterministic across operating systems, verify staged and archived bytes, guard immutable tags and drafts, and add a final-tree preflight.
 - Make GitHub CLI delivery a release gate with exact-tag installation, published installation, previous-release update testing, and installed-tree equality checks.
 - Normalize repository text to LF, reject escaped generated workflow expressions, and keep active and generated workflows on the same Node setup action.
