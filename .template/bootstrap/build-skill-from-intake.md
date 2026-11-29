@@ -59,6 +59,7 @@ Read these files before changing the repository:
 
 - `AGENTS.md`
 - `.template/bootstrap/intake-adequacy-and-resolution.md`
+- `.template/bootstrap/research-and-evidence.md`
 - `.template/bootstrap/theory-context.md`
 - `.template/bootstrap/skill-quality-standard.md`
 - `.template/bootstrap/cross-intelligence-communication.md`
@@ -73,6 +74,10 @@ Read these files before changing the repository:
 Before skill design, determine whether `.intake/` contains enough evidence to build a transferable skill.
 
 Use `.template/bootstrap/intake-adequacy-and-resolution.md` for the full procedure. The agent must assess the skill goal, activation boundary, core workflow, required inputs, expected outputs, safety constraints, verification method, and maintenance risks.
+
+### Research Before The Readiness Decision
+
+Use [Research And Evidence](research-and-evidence.md) to verify the open questions that affect construction. Search for primary documentation when the workflow depends on external behavior, and review versioned source and focused tests where they can clarify the actual behavior. When the skill performs publication or has a target delivery channel, record both applicable publishing workflows and their verification steps before treating them as supported. Link the research index or reused evidence from the readiness assessment.
 
 If intake is adequate, record the assessment and continue to Phase 1.
 

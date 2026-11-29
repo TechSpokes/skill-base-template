@@ -16,7 +16,7 @@ The workflow exists so users can provide domain material without needing to desi
 4. Ask an AI coding agent to build the skill from intake.
 5. The agent reads `AGENTS.md` and `.template/bootstrap/`.
 6. The agent assesses whether intake is adequate for skill construction.
-7. The agent resolves missing evidence when intake is empty, weak, conflicting, or exploratory.
+7. The agent resolves missing evidence and checks version-sensitive claims using the [research procedure](../.template/bootstrap/research-and-evidence.md). This covers the domain workflow and any intended installation or publication path.
 8. The agent designs the skill and records assumptions after the build readiness gate passes.
 9. The agent renames `skills/placeholder-skill/` to the confirmed skill name and builds `SKILL.md`, runtime references, docs, maintenance fixtures, and packaging metadata.
 10. The agent rewrites `README.md` and `AGENTS.md` for the generated skill.
@@ -63,6 +63,8 @@ The agent should infer the reusable capability hidden in the intake. It should d
 The agent should preserve reasoning that future maintainers need. It should not preserve bootstrap history just because it was present during construction.
 
 Before replacing the placeholder `SKILL.md`, the agent should prove the skill is buildable. The agent should assess the skill goal, activation boundary, workflow, required inputs, expected outputs, safety constraints, verification method, and maintenance risks.
+
+The agent uses targeted web search to locate current primary documentation, reviews the relevant code at a known version, and verifies material gaps through small, authorized checks. It records the source, version, result and limits so the implementing agent can distinguish supported behavior from follow-up work.
 
 When evidence is missing, the agent should use the lowest-cost resolution path available:
 

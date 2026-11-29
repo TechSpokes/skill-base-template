@@ -181,6 +181,8 @@ Record each assumption and why it is low risk.
 
 Inspect local tools, schemas, docs, source files, command output, APIs, or primary public sources when the missing dimension is discoverable.
 
+Use [Research And Evidence](research-and-evidence.md) to plan targeted web search, primary documentation and code review, and record findings with version and source context. Bring material findings back into the readiness decision.
+
 Use discovery when the skill depends on behavior that can be observed without unsafe side effects.
 
 ### Experiment
