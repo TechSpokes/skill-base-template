@@ -52,6 +52,7 @@ When instructions appear to conflict, choose the option that best preserves the 
 
 - `.template/bootstrap/build-skill-from-intake.md` - Bootstrap workflow from raw intake to finished skill.
 - `.template/bootstrap/intake-adequacy-and-resolution.md` - How to handle empty, weak, conflicting, or exploratory intake.
+- `.template/bootstrap/research-and-evidence.md` - How to verify workflow and publication requirements and record their sources.
 - `.template/bootstrap/theory-context.md` - Adapted reasoning model from the underlying communication theory.
 - `.template/bootstrap/skill-quality-standard.md` - Quality bar for `SKILL.md`, references, fixtures, and docs.
 - `.template/bootstrap/cross-intelligence-communication.md` - Practical communication rules for generated agent instructions.
